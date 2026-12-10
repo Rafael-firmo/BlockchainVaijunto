@@ -1,0 +1,67 @@
+# Os 3 nós da blockchain e as 3 empresas num PC só, para testar.
+# Antes, crie a rede: docker run --rm -v "$(pwd)/rede:/app/rede" consorcio python -m blockchain.gerar_rede vaijunto empresab empresac
+# No laboratório, cada empresa e o seu nó rodam num PC (ver README).
+
+x-imagem: &imagem
+  build: .
+  volumes: ["./rede:/app/rede:ro"]
+
+services:
+  no-vaijunto:
+    <<: *imagem
+    command: python -m blockchain.no
+    environment:
+      EMPRESA: vaijunto
+      PORTA: 7001
+      NOS: empresab=http://no-empresab:7001,empresac=http://no-empresac:7001
+    ports: ["7001:7001"]
+    volumes: ["./rede:/app/rede:ro", "no_vaijunto:/dados"]
+
+  no-empresab:
+    <<: *imagem
+    command: python -m blockchain.no
+    environment:
+      EMPRESA: empresab
+      PORTA: 7001
+      NOS: vaijunto=http://no-vaijunto:7001,empresac=http://no-empresac:7001
+    ports: ["7002:7001"]
+    volumes: ["./rede:/app/rede:ro", "no_empresab:/dados"]
+
+  no-empresac:
+    <<: *imagem
+    command: python -m blockchain.no
+    environment:
+      EMPRESA: empresac
+      PORTA: 7001
+      NOS: vaijunto=http://no-vaijunto:7001,empresab=http://no-empresab:7001
+    ports: ["7003:7001"]
+    volumes: ["./rede:/app/rede:ro", "no_empresac:/dados"]
+
+  vaijunto:
+    <<: *imagem
+    environment:
+      EMPRESA: vaijunto
+      PARES: empresab=http://empresab:5001,empresac=http://empresac:5001
+      BLOCKCHAIN: http://no-vaijunto:7001,http://no-empresab:7001,http://no-empresac:7001
+    ports: ["5001:5001"]
+
+  empresab:
+    <<: *imagem
+    environment:
+      EMPRESA: empresab
+      PARES: vaijunto=http://vaijunto:5001,empresac=http://empresac:5001
+      BLOCKCHAIN: http://no-empresab:7001,http://no-vaijunto:7001,http://no-empresac:7001
+    ports: ["5002:5001"]
+
+  empresac:
+    <<: *imagem
+    environment:
+      EMPRESA: empresac
+      PARES: vaijunto=http://vaijunto:5001,empresab=http://empresab:5001
+      BLOCKCHAIN: http://no-empresac:7001,http://no-vaijunto:7001,http://no-empresab:7001
+    ports: ["5003:5001"]
+
+volumes:
+  no_vaijunto:
+  no_empresab:
+  no_empresac:

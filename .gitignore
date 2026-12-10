@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+dados/
+
+# criada por blockchain/gerar_rede.py: tem as chaves das empresas, vai por pendrive
+rede/
