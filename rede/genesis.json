@@ -1,0 +1,18 @@
+{
+ "rede": "consorcio VaiJunto",
+ "criada_em": 1796752329,
+ "empresas": [
+  {
+   "nome": "vaijunto",
+   "endereco": "cf0b9f5dff7e5982a9512cc8725ad33a5b1defe84cbcdd81a70d33a45bc67959"
+  },
+  {
+   "nome": "empresab",
+   "endereco": "df57c40d9d8659096a7bf1ed8f5983cad15a6392fc4668c7a4e8ba0c1824c1fc"
+  },
+  {
+   "nome": "empresac",
+   "endereco": "029e177d0a3195507fa9047537a9ed0f0aa21759b33f6653372b08771c9062c1"
+  }
+ ]
+}
