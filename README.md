@@ -8,9 +8,8 @@ das empresas, então nenhuma empresa sozinha muda um saldo ou apaga uma avaliaç
 Este README tem duas partes:
 
 - **Parte 1** segue os 11 itens do barema: o que foi feito, onde está no código e
-  como demonstrar.
-- **Parte 2** é o passo a passo para subir tudo no laboratório (Linux, 3 PCs), com os
-  comandos prontos para copiar e colar, e o roteiro da apresentação.
+  como ver funcionando.
+- **Parte 2** é como executar: em 3 PCs com Linux, ou tudo num PC só.
 
 A especificação da API está em [docs/API.md](docs/API.md).
 
@@ -301,7 +300,7 @@ Como executar: `bash demo.sh testes` (Parte 2).
 
 ---
 
-# Parte 2 · No laboratório (Linux, 3 PCs)
+# Parte 2 · Como executar (Linux, 3 PCs)
 
 Cada PC é uma empresa e roda **dois contêineres**: o nó da blockchain (porta 7001) e o
 servidor da empresa (porta 5001).
@@ -312,11 +311,11 @@ servidor da empresa (porta 5001).
 | PC 2 | `empresab` |
 | PC 3 | `empresac` |
 
-> O `demo.sh` só roda no **Linux, com os 3 PCs** do laboratório. Para ensaiar num PC
-> só, no Windows ou no Linux, use a seção 7, no fim.
+> O `demo.sh` só roda no **Linux, com 3 PCs**. Para rodar num PC só, no Windows ou no
+> Linux, use a seção 5, no fim.
 
 Cada passo abaixo tem duas formas, que fazem a mesma coisa:
-- **atalho:** `bash demo.sh ...`, mais curto para digitar na hora;
+- **atalho:** `bash demo.sh ...`, mais curto;
 - **docker:** o comando completo que o atalho roda por baixo.
 
 Tudo é rodado **na pasta do projeto**. Para os comandos `docker`, rode antes
@@ -423,7 +422,7 @@ curl -s http://$IP_C:7001/estado; echo
 Os três nós com a mesma altura e o mesmo último hash: a rede está de pé. Se um não
 responder, é rede ou firewall (passo 1).
 
-## 4. Os comandos da apresentação
+## 4. Comandos
 
 ### Log do nó ao vivo (cada `bloco N fechado`; Ctrl+C sai)
 
@@ -558,64 +557,10 @@ docker volume rm no_empresab empresab_dados
 
 Em cada PC, com a empresa dele. Depois, passo 2 de novo. A `rede/` continua.
 
-## 5. Roteiro da apresentação
+## 5. Um PC só (Windows ou Linux)
 
-Antes de começar: os 3 PCs no ar (passo 2), o log do nó aberto no PC 2 e os 4
-clientes abertos:
-
-| Quem | PC | Comando |
-|---|---|---|
-| bruno (motorista) | PC 2 | `bash demo.sh motorista empresab` |
-| carla (motorista) | PC 3 | `bash demo.sh motorista empresac` |
-| ana (passageira) | PC 1 | `bash demo.sh passageiro vaijunto` |
-| bia (passageira) | PC 3 | `bash demo.sh passageiro empresac` |
-
-Cada pessoa usa um CPF diferente. As datas saem de `bash demo.sh datas`: **HOJE** e
-**DAQUI A 2 DIAS**. Cidades sempre iguais: `Feira de Santana`, `Salvador`, `Camacari`.
-
-| # | Onde | O quê | Resultado esperado | Item |
-|---|---|---|---|---|
-| 1 | qualquer PC | `bash demo.sh auditoria cadeia` | os 3 nós `igual` | 1, 2 |
-| 2 | bruno, carla | bruno publica `Feira de Santana, Salvador` HOJE, preço 30, e a mesma rota DAQUI A 2 DIAS, preço 30. carla publica `Salvador, Camacari` HOJE, preço 25 | carteira dos dois: R$ 0 | — |
-| 3 | ana | recarregar R$ 100; buscar `Feira de Santana` → `Camacari` HOJE; reservar o itinerário das duas empresas | R$ 55, 2 trechos, com a reputação dos motoristas; "minhas reservas": `TRAVADA`; carteira: R$ 45; no log: `bloco N fechado` | 4, 5, 7, 8 |
-| 4 | ana | reservar de novo o mesmo itinerário | `pagamento recusado: saldo insuficiente` | 4 |
-| 5 | ana | reservar `Feira de Santana` → `Salvador` DAQUI A 2 DIAS e cancelar essa reserva | `falta mais de 24 h para a partida: o valor volta inteiro`; saldo vai a R$ 15 e volta a R$ 45 | 6 |
-| 6 | bia | recarregar R$ 100, reservar `Feira de Santana` → `Salvador` HOJE e cancelar | `falta menos de 24 h`; saldo R$ 85 e 1 cancelamento tardio na reputação | 6, 7 |
-| 7 | bruno, ana, carla | bruno: "concluir viagem" na carona de HOJE (embarcou: s); ana tenta cancelar; carla: "concluir viagem" | bruno R$ 15 (a multa da bia) e a reserva da ana ainda `TRAVADA`; cancelar: `um motorista ja concluiu essa viagem`; depois da carla: ana `PAGA`, bruno R$ 45, carla R$ 25 | 5 |
-| 8 | ana | "avaliar motorista" (bruno, nota 5) e avaliar de novo | o segundo: `voce ja avaliou essa pessoa nessa viagem` | 7, 8 |
-| 9 | PC 2 | `bash demo.sh passageiro empresab`, entrar como ana (mesma senha e CPF) | mesmo endereço e saldo R$ 45 | 7 |
-| 10 | PC 3 | `bash demo.sh derrubar empresac`; bia reserva `Feira de Santana` → `Salvador` HOJE; `bash demo.sh religar empresac` | a reserva é confirmada com 2 nós; o nó volta com o mesmo bloco dos outros | 2 |
-| 11 | qualquer PC | `bash demo.sh blocos empresab` | o bloco feito com a empresac fora aparece `assinado por: empresab, vaijunto` | 2, 3 |
-| 12 | PC 2 | `bash demo.sh adulterar empresab rodando` e `bash demo.sh adulterar empresab parado` | `restaurado` e `historico local adulterado no bloco N`; os 3 nós iguais no fim | 3 |
-| 13 | qualquer PC | `bash demo.sh auditoria reserva CODIGO_DA_ANA` e `bash demo.sh auditoria usuario ENDERECO_DO_BRUNO` | o itinerário e quem assinou cada passo; o histórico do saldo do bruno, bloco a bloco | 9 |
-| 14 | — | `bash demo.sh testes`, rodado antes da apresentação | 18 testes passando | 10 |
-
-Se o tutor pedir para derrubar ou adulterar outro nó, é o mesmo comando com o nome da
-outra empresa, rodado no PC dela (é lá que está o contêiner).
-
-## 6. Se algo der errado
-
-| Sintoma | Solução |
-|---|---|
-| `permission denied` no Docker | `sudo` na frente (`sudo bash demo.sh ...` ou `sudo docker ...`) |
-| a imagem não monta (sem internet) | monte num PC com internet, `docker save consorcio -o consorcio.tar`, leve no pendrive e rode `docker load -i consorcio.tar` |
-| a pasta `rede/` aparece vazia dentro do contêiner | o Docker do snap só enxerga a pasta pessoal: rode o projeto de `~/consorcio` (passo 1) |
-| `No such file or directory: 'rede/genesis.json'` | copie a mesma `rede/` para os 3 PCs (não crie uma em cada) |
-| `Permission denied` ao copiar a `rede/` | `sudo chown -R $USER rede` |
-| um nó não responde no passo 3 | `sudo ufw allow 5001/tcp && sudo ufw allow 7001/tcp`; confira o IP no `ips.sh` com `hostname -I` (não use o `172.17.x.x`, que é do Docker) |
-| `Conflict. The container name ... is already in use` | `docker rm -f no-<empresa> <empresa>` (o atalho `subir` já faz isso) |
-| um nó parado num bloco, log com `horario no futuro` | relógio do PC errado: `sudo timedatectl set-ntp true` |
-| `source ips.sh` dá IP com `^M` | o `ips.sh` foi salvo no Windows: `sed -i 's/\r$//' ips.sh` |
-| `$'\r': command not found` ao rodar o `demo.sh` | o arquivo foi salvo no Windows: `sed -i 's/\r$//' demo.sh` |
-| a busca não acha o itinerário | cidade escrita diferente, ou data errada |
-| `a viagem ja partiu` | a carona já passou do horário: publique outra com a data de `bash demo.sh datas` |
-
-Se aparecer outro erro: `docker logs no-<empresa>` e `docker logs <empresa>`.
-
-## 7. Um PC só (Windows ou Linux)
-
-Para ensaiar em casa ou testar num computador só. Aqui o `demo.sh` **não serve**: ele
-é para o laboratório, com Linux e 3 PCs (num PC só, os 3 nós disputariam a mesma porta
+Para testar num computador só. Aqui o `demo.sh` **não serve**: ele é para 3 PCs com
+Linux (num PC só, os 3 nós disputariam a mesma porta
 7001). Num PC só, o `docker compose` sobe os 6 contêineres de uma vez, e os comandos
 abaixo funcionam igual no PowerShell do Windows e no terminal do Linux, tirando os
 poucos casos da tabela no fim.
@@ -661,9 +606,9 @@ Os três com a mesma `altura` e o mesmo `ultimo_hash`. Outra forma, sem `curl` n
 navegador, é a auditoria (mais abaixo): ela compara os 3 nós e mostra `igual` para
 cada um.
 
-### Os comandos da apresentação
+### Comandos
 
-Cada um tem o equivalente no laboratório indicado ao lado.
+Cada um tem ao lado o equivalente com 3 PCs.
 
 Log do nó ao vivo (`bash demo.sh log empresab`):
 
